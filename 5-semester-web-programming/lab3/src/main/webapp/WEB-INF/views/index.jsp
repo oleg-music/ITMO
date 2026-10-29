@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
-    <title>Lab 2</title>
-    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <title>Lab 3</title>
+    <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/assets/favicon.png">
     <style>
         body {
-            background-image: url("assets/background-paper-texture.jfif");
+            background-image: url("${pageContext.request.contextPath}/assets/background-paper-texture.jfif");
             font-family: fantasy;
             font-weight: bold;
         }
@@ -73,17 +73,11 @@
 
         .graph-canvas {
             display: block;
-
             width: 500px;
             height: 500px;
-
-            padding-left: calc((100% - 508px) / 2);
-            padding-right: calc((100% - 508px) / 2);
-
             background-color: white;
             border: 5px solid black;
-
-            margin-top: 20px;
+            margin: 20px auto 0;
         }
 
         button {
@@ -139,12 +133,6 @@
             background-color: rgb(128, 90, 213);
             color: white;
         }
-
-        #clear-results {
-            width: calc(100% - 40px);
-            margin: 0 20px 20px 20px;
-            box-sizing: border-box;
-        }
     </style>
 </head>
 <body>
@@ -154,7 +142,7 @@
             <header id="page-header">
                 <div>ФИО: Музыка Олег Сергеевич</div>
                 <div>Группа: P3323</div>
-                <div>Вариант: 53660</div>
+                <div>Вариант: 58378</div>
             </header>
         </td>
     </tr>
@@ -231,7 +219,6 @@
                 <tbody id="results-body">
                 </tbody>
             </table>
-            <button type="button" id="clear-results">Очистить историю</button>
         </td>
     </tr>
 </table>
