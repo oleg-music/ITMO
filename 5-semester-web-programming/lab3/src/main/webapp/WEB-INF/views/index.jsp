@@ -60,25 +60,7 @@
             margin: 20px;
         }
 
-        .x-option {
-            display: inline-block;
-            border: 4px solid black;
-            padding: 10px 16px;
-            margin: 5px;
-            text-align: center;
-            background-color: white;
-            cursor: pointer;
-            font-size: 1.4rem;
-            font-family: fantasy;
-            font-weight: bold;
-        }
-
-        .x-option.selected {
-            background-color: rgb(128, 90, 213);
-            color: white;
-        }
-
-        #y, #r {
+        #x, #y, #r {
             width: 180px;
             height: 50px;
             font-size: 1.4rem;
