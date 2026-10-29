@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>
 <html lang="ru">
 <head>
@@ -216,8 +217,21 @@
                     <th>Время выполнения</th>
                 </tr>
                 </thead>
+
                 <tbody id="results-body">
+                <c:forEach var="result" items="${resultsBean.results}">
+                    <tr data-x="${result.x}" data-y="${result.y}"
+                        data-r="${result.r}" data-hit="${result.hit}">
+                        <td><c:out value="${result.x}"/></td>
+                        <td><c:out value="${result.y}"/></td>
+                        <td><c:out value="${result.r}"/></td>
+                        <td>${result.hit ? 'Попадание' : 'Промах'}</td>
+                        <td><c:out value="${result.timestamp}"/></td>
+                        <td><c:out value="${result.executionTimeNs}"/> нс</td>
+                    </tr>
+                </c:forEach>
                 </tbody>
+
             </table>
         </td>
     </tr>
