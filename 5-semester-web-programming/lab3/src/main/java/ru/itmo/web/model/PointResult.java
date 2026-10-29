@@ -19,4 +19,28 @@ public class PointResult {
         this.timestamp = timestamp;
         this.executionTimeNs = executionTimeNs;
     }
+
+    public double getX() {
+        return x;
+    }
+
+    public double getY() {
+        return y;
+    }
+
+    public double getR() {
+        return r;
+    }
+
+    public boolean isHit() {
+        return hit;
+    }
+
+    public String getTimestamp() {
+        return timestamp;
+    }
+
+    public long getExecutionTimeNs() {
+        return executionTimeNs;
+    }
 }
