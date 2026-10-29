@@ -1,3 +1,4 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <!doctype html>
 <html lang="ru">
 <head>
@@ -178,30 +179,38 @@
 
     <tr>
         <td class="left-column">
-            <form id="point-form">
+            <form id="point-form" method="post" action="${pageContext.request.contextPath}/">
                 <table>
                     <tr>
                         <td colspan="2">
                             X:
-                            <input type="button" class="x-option" name="x" value="-5">
-                            <input type="button" class="x-option" name="x" value="-4">
-                            <input type="button" class="x-option" name="x" value="-3">
-                            <input type="button" class="x-option" name="x" value="-2">
-                            <input type="button" class="x-option" name="x" value="-1">
-                            <input type="button" class="x-option" name="x" value="0">
-                            <input type="button" class="x-option" name="x" value="1">
-                            <input type="button" class="x-option" name="x" value="2">
-                            <input type="button" class="x-option" name="x" value="3">
+                            <input type="text" id="x" name="x" placeholder="(-5 ... 5)">
                         </td>
                     </tr>
                     <tr>
                         <td>
                             Y:
-                            <input type="text" id="y" name="y" placeholder="(-3 ... 3)">
+                            <select id="y" name="y">
+                                <option value="-2">-2</option>
+                                <option value="-1.5">-1.5</option>
+                                <option value="-1">-1</option>
+                                <option value="-0.5">-0.5</option>
+                                <option value="0">0</option>
+                                <option value="0.5">0.5</option>
+                                <option value="1">1</option>
+                                <option value="1.5">1.5</option>
+                                <option value="2">2</option>
+                            </select>
                         </td>
                         <td>
                             R:
-                            <input type="text" id="r" name="r" placeholder="(1 ... 4)">
+                            <select id="r" name="r">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
                         </td>
                     </tr>
                     <tr>
@@ -218,7 +227,9 @@
                         </td>
                     </tr>
                     <tr>
-                        <td colspan="2" id="graphs"></td>
+                        <td colspan="2">
+                            <canvas id="graph" class="graph-canvas" width="500" height="500"></canvas>
+                        </td>
                     </tr>
                 </table>
             </form>
@@ -242,6 +253,6 @@
         </td>
     </tr>
 </table>
-<script src="script.js"></script>
+<script src="${pageContext.request.contextPath}/js/script.js"></script>
 </body>
 </html>

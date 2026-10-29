@@ -1,267 +1,164 @@
-const graphsContainer = document.getElementById("graphs");
+const canvas = document.getElementById("graph");
+const form = document.getElementById("point-form");
+const xInput = document.getElementById("x");
+const yInput = document.getElementById("y");
+const rInput = document.getElementById("r");
+const errorBox = document.getElementById("form-error");
+const resultsBody = document.getElementById("results-body");
 
 const rScale = 150;
 const halfRScale = rScale / 2;
+const halfTickLength = 5;
 
-const tickLength = 10;
-const halfTickLength = tickLength / 2;
-
-
-function drawGraph(canvas, xValue = null, yValue = null, rValue = null) {
+function drawGraph() {
     const context = canvas.getContext("2d");
-
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
+    const r = Number(rInput.value);
 
     context.clearRect(0, 0, canvas.width, canvas.height);
     drawArea(context, centerX, centerY);
     drawAxes(context, centerX, centerY);
     drawTicks(context, centerX, centerY);
-    drawLabels(context, centerX, centerY, rValue);
-
-    if (xValue !== null && yValue !== null && rValue !== null) {
-        drawPoint(context, centerX, centerY, xValue, yValue, rValue);
-    }
+    drawLabels(context, centerX, centerY, r);
+    drawResultPoints(context, centerX, centerY, r);
 }
 
 function drawArea(context, centerX, centerY) {
     context.fillStyle = "rgba(128, 90, 213, 0.75)";
 
-    // Прямоугольник
-    context.fillRect(centerX - rScale, centerY, rScale, halfRScale);
+    // Прямоугольник в I четверти.
+    context.fillRect(
+        centerX, centerY - rScale,
+        halfRScale, rScale
+    );
 
-    // Четверть круга
+    // Четверть круга в III четверти.
     context.beginPath();
     context.moveTo(centerX, centerY);
-    context.arc(centerX, centerY, halfRScale, Math.PI, 3 * Math.PI / 2);
-    context.lineTo(centerX, centerY);
+    context.arc(
+        centerX, centerY, halfRScale,
+        Math.PI / 2, Math.PI
+    );
+    context.closePath();
     context.fill();
 
-    // Треугольник
+    // Треугольник в IV четверти.
     context.beginPath();
     context.moveTo(centerX, centerY);
     context.lineTo(centerX + halfRScale, centerY);
-    context.lineTo(centerX, centerY + rScale);
+    context.lineTo(centerX, centerY + halfRScale);
     context.closePath();
     context.fill();
 }
 
 function drawAxes(context, centerX, centerY) {
+    context.strokeStyle = "black";
     context.lineWidth = 2;
-
-    // Ось Y
     context.beginPath();
-    context.moveTo(centerX, 50);
-    context.lineTo(centerX, 450);
-    context.stroke();
 
-    // Стрелка оси Y
-    context.beginPath();
-    context.moveTo(centerX, 50);
-    context.lineTo(centerX - 5, 60);
+    context.moveTo(centerX, 450);
+    context.lineTo(centerX, 50);
 
-    context.moveTo(centerX, 50);
-    context.lineTo(centerX + 5, 60);
-    context.stroke();
-
-    // Ось X
-    context.beginPath();
     context.moveTo(50, centerY);
     context.lineTo(450, centerY);
-    context.stroke();
 
-    // Стрелка оси X
-    context.beginPath();
-    context.moveTo(450, centerY);
-    context.lineTo(440, centerY - 5);
+    // Стрелка Y.
+    context.moveTo(centerX - 5, 60);
+    context.lineTo(centerX, 50);
+    context.lineTo(centerX + 5, 60);
 
-    context.moveTo(450, centerY);
+    // Стрелка X.
+    context.moveTo(440, centerY - 5);
+    context.lineTo(450, centerY);
     context.lineTo(440, centerY + 5);
+
     context.stroke();
 }
 
 function drawTicks(context, centerX, centerY) {
-    // Засечки на оси X
     context.beginPath();
 
-    context.moveTo(centerX - rScale, centerY - halfTickLength);
-    context.lineTo(centerX - rScale, centerY + halfTickLength);
+    for (const offset of [
+        -rScale, -halfRScale, halfRScale, rScale
+    ]) {
+        context.moveTo(
+            centerX + offset, centerY - halfTickLength
+        );
+        context.lineTo(
+            centerX + offset, centerY + halfTickLength
+        );
 
-    context.moveTo(centerX - halfRScale, centerY - halfTickLength);
-    context.lineTo(centerX - halfRScale, centerY + halfTickLength);
-
-    context.moveTo(centerX + halfRScale, centerY - halfTickLength);
-    context.lineTo(centerX + halfRScale, centerY + halfTickLength);
-
-    context.moveTo(centerX + rScale, centerY - halfTickLength);
-    context.lineTo(centerX + rScale, centerY + halfTickLength);
-
-    context.stroke();
-
-    // Засечки на оси Y
-    context.beginPath();
-
-    context.moveTo(centerX - halfTickLength, centerY - rScale);
-    context.lineTo(centerX + halfTickLength, centerY - rScale);
-
-    context.moveTo(centerX - halfTickLength, centerY - halfRScale);
-    context.lineTo(centerX + halfTickLength, centerY - halfRScale);
-
-    context.moveTo(centerX - halfTickLength, centerY + halfRScale);
-    context.lineTo(centerX + halfTickLength, centerY + halfRScale);
-
-    context.moveTo(centerX - halfTickLength, centerY + rScale);
-    context.lineTo(centerX + halfTickLength, centerY + rScale);
+        context.moveTo(
+            centerX - halfTickLength, centerY + offset
+        );
+        context.lineTo(
+            centerX + halfTickLength, centerY + offset
+        );
+    }
 
     context.stroke();
 }
 
-function formatGraphNumber(value) {
-    return Number(value.toFixed(2)).toString();
-}
-
-function drawLabels(context, centerX, centerY, rValue) {
-    const rLabel = rValue === null ? "R" : formatGraphNumber(rValue);
-    const halfRLabel = rValue === null ? "R/2" : formatGraphNumber(rValue / 2);
-    const negativeHalfRLabel = rValue === null ? "-R/2" : formatGraphNumber(-rValue / 2);
-    const negativeRLabel = rValue === null ? "-R" : formatGraphNumber(-rValue);
-
-    // Подписи к осям
-
+function drawLabels(context, centerX, centerY, r) {
     context.fillStyle = "black";
     context.font = "25px fantasy";
-
     context.textAlign = "center";
-
     context.textBaseline = "bottom";
+
     context.fillText("X", 445, centerY - 5);
+    context.fillText("Y", centerX + 20, 50);
 
-    context.textBaseline = "top";
-    context.fillText("Y", centerX + 20, 45);
+    for (const offset of [
+        -rScale, -halfRScale, halfRScale, rScale
+    ]) {
+        context.textAlign = "center";
+        context.textBaseline = "bottom";
 
-    context.textBaseline = "bottom";
-    context.fillText(rLabel, centerX + rScale, centerY - 5);
-    context.fillText(halfRLabel, centerX + halfRScale, centerY - 5);
-    context.fillText(negativeHalfRLabel, centerX - halfRScale, centerY - 5);
-    context.fillText(negativeRLabel, centerX - rScale, centerY - 5);
+        context.fillText(
+            String(offset / rScale * r),
+            centerX + offset, centerY - 5
+        );
 
-    context.textAlign = "left";
-    context.textBaseline = "middle";
-    context.fillText(rLabel, centerX + 10, centerY - rScale);
-    context.fillText(halfRLabel, centerX + 10, centerY - halfRScale);
-    context.fillText(negativeHalfRLabel, centerX + 10, centerY + halfRScale);
-    context.fillText(negativeRLabel, centerX + 10, centerY + rScale);
-}
+        context.textAlign = "left";
+        context.textBaseline = "middle";
 
-function drawPoint(context, centerX, centerY, xValue, yValue, rValue) {
-    const scale = rScale / rValue;
-
-    const pixelX = centerX + xValue * scale;
-    const pixelY = centerY - yValue * scale;
-
-    context.beginPath();
-    context.arc(pixelX, pixelY, 5, 0, Math.PI * 2);
-    context.fillStyle = "black";
-    context.fill();
-}
-
-function createCanvas() {
-    const canvas = document.createElement("canvas");
-
-    canvas.width = 500;
-    canvas.height = 500;
-    canvas.className = "graph-canvas";
-
-    return canvas;
-}
-
-function redrawGraphs(xValues, yValue, rValue) {
-    graphsContainer.innerHTML = "";
-
-    if (xValues.length === 0) {
-        const canvas = createCanvas();
-        graphsContainer.appendChild(canvas);
-        drawGraph(canvas, null, null);
-        return;
+        context.fillText(
+            String(-offset / rScale * r),
+            centerX + 10, centerY + offset
+        );
     }
-
-    xValues.forEach(x => {
-        const canvas = createCanvas();
-        graphsContainer.appendChild(canvas);
-
-        drawGraph(canvas, x, yValue, rValue);
-    });
 }
 
-redrawGraphs([], null, null);
+function drawResultPoints(context, centerX, centerY, r) {
+    const scale = rScale / r;
+    const rows = resultsBody.querySelectorAll(
+        "tr[data-x][data-y][data-r][data-hit]"
+    );
 
-const form = document.getElementById("point-form");
-const errorBox = document.getElementById("form-error");
-const resultsBody = document.getElementById("results-body");
-const clearResultsButton = document.getElementById("clear-results");
-const xButtons = document.querySelectorAll('input[name="x"]');
+    rows.forEach(row => {
+        const x = Number(row.dataset.x);
+        const y = Number(row.dataset.y);
+        const pointR = Number(row.dataset.r);
 
+        if (pointR !== r ||
+            !Number.isFinite(x) ||
+            !Number.isFinite(y)) {
+            return;
+        }
 
-xButtons.forEach(button => {
-    button.addEventListener("click", () => {
-        button.classList.toggle("selected");
+        context.beginPath();
+        context.arc(
+            centerX + x * scale,
+            centerY - y * scale,
+            5, 0, 2 * Math.PI
+        );
+
+        context.fillStyle =
+            row.dataset.hit === "true" ? "green" : "red";
+        context.fill();
     });
-});
-
-form.addEventListener("reset", () => {
-    clearError();
-
-    xButtons.forEach(button => {
-        button.classList.remove("selected");
-    });
-
-    redrawGraphs([], null, null);
-});
-
-async function postRequest(body) {
-    const response = await fetch("/fcgi-bin/server.jar", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.error || "Ошибка сервера");
-    }
-
-    return data;
 }
-
-async function clearHistory() {
-    return await postRequest("action=clear");
-}
-
-async function loadHistory() {
-    const response = await fetch("/fcgi-bin/server.jar", {
-        method: "GET"
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.error || "Ошибка сервера");
-    }
-
-    return data;
-}
-
-clearResultsButton.addEventListener("click", async () => {
-    try {
-        const history = await clearHistory();
-        renderHistory(history);
-    } catch (error) {
-        showError(error.message);
-    }
-});
 
 function showError(message) {
     errorBox.textContent = message;
@@ -269,124 +166,102 @@ function showError(message) {
 }
 
 function clearError() {
-    errorBox.textContent = "Тут будут сообщения об ошибках...";
+    errorBox.textContent =
+        "Тут будут сообщения об ошибках...";
     errorBox.classList.remove("error-active");
 }
 
-function formatDate(timestamp) {
-    return new Date(timestamp).toLocaleString("ru-RU");
-}
-
-function addResultRow(result) {
-    const row = document.createElement("tr");
-
-    row.innerHTML = `
-        <td>${result.x}</td>
-        <td>${result.y}</td>
-        <td>${result.r}</td>
-        <td>${result.hit ? "Попадание" : "Промах"}</td>
-        <td>${formatDate(result.timestamp)}</td>
-        <td>${result.executionTime} нс</td>
-    `;
-
-    resultsBody.appendChild(row);
-}
-
-function renderHistory(history) {
-    resultsBody.innerHTML = "";
-
-    history.forEach(result => {
-        addResultRow(result);
-    });
-}
-
-async function initializeHistory() {
-    try {
-        const history = await loadHistory();
-        renderHistory(history);
-    } catch (error) {
-        showError(error.message);
-    }
-}
-
-initializeHistory();
-
-form.addEventListener("submit", async event => {
-    event.preventDefault();
+form.addEventListener("submit", event => {
     clearError();
 
-    const selectedXButtons = document.querySelectorAll(".x-option.selected");
+    const xText = xInput.value.trim().replace(",", ".");
+    const x = Number(xText);
+    const y = Number(yInput.value);
+    const r = Number(rInput.value);
 
-    const yInput = document.getElementById("y");
-
-    const yText = yInput.value.trim();
-
-    const rInput = document.getElementById("r");
-
-    const rText = rInput.value.trim();
-
-    const xValues = Array.from(selectedXButtons)
-        .map(button => Number(button.value));
-
-    if (xValues.length === 0) {
-        showError("Выберите хотя бы одно значение X");
+    if (!/^-?(\d+(\.\d*)?|\.\d+)$/.test(xText) ||
+        x < -5 || x > 5) {
+        event.preventDefault();
+        showError("X должен быть числом от -5 до 5");
         return;
     }
 
-    if (yText === "") {
-        showError("Введите значение Y");
+    if (!Number.isFinite(y) ||
+        y < -2 || y > 2 ||
+        !Number.isInteger(y * 2)) {
+        event.preventDefault();
+        showError("Выберите допустимое значение Y");
         return;
     }
 
-    if (!/^-?\d+([.,]\d+)?$/.test(yText)) {
-        showError("Y должен быть числом");
+    if (!Number.isInteger(r) || r < 1 || r > 5) {
+        event.preventDefault();
+        showError("Выберите допустимое значение R");
         return;
     }
 
-    if (rText === "") {
-        showError("Введите значение R");
-        return;
-    }
-
-    if (!/^-?\d+([.,]\d+)?$/.test(rText)) {
-        showError("R должен быть числом");
-        return;
-    }
-
-    const y = Number(yText.replace(",", "."));
-
-    const r = Number(rText.replace(",", "."));
-
-    if (y <= -3 || y >= 3) {
-        showError("Y должен находиться в диапазоне (-3; 3)");
-        return;
-    }
-
-    if (r <= 1 || r >= 4) {
-        showError("R должен находиться в диапазоне (1; 4)");
-        return;
-    }
-
-    try {
-        let history;
-
-        for (const x of xValues) {
-            history = await sendPoint(x, y, r);
-        }
-
-        renderHistory(history);
-
-        form.reset();
-
-        redrawGraphs(xValues, y, r);
-    } catch (error) {
-        showError(error.message);
-    }
+    xInput.value = xText;
+    // При корректных данных форма отправляется методом POST.
 });
 
-async function sendPoint(x, y, r) {
-    return await postRequest(`x=${x}&y=${y}&r=${r}`);
-}
+rInput.addEventListener("change", drawGraph);
 
+form.addEventListener("reset", () => {
+    clearError();
+    requestAnimationFrame(drawGraph);
+});
 
+canvas.addEventListener("click", event => {
+    clearError();
 
+    const rect = canvas.getBoundingClientRect();
+    const style = getComputedStyle(canvas);
+
+    const paddingLeft = parseFloat(style.paddingLeft);
+    const paddingRight = parseFloat(style.paddingRight);
+    const paddingTop = parseFloat(style.paddingTop);
+    const paddingBottom = parseFloat(style.paddingBottom);
+
+    const contentWidth =
+        canvas.clientWidth - paddingLeft - paddingRight;
+    const contentHeight =
+        canvas.clientHeight - paddingTop - paddingBottom;
+
+    const pixelX = (
+        event.clientX - rect.left -
+        parseFloat(style.borderLeftWidth) - paddingLeft
+    ) * canvas.width / contentWidth;
+
+    const pixelY = (
+        event.clientY - rect.top -
+        parseFloat(style.borderTopWidth) - paddingTop
+    ) * canvas.height / contentHeight;
+
+    const r = Number(rInput.value);
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+
+    const x = (pixelX - centerX) * r / rScale;
+    const y = (centerY - pixelY) * r / rScale;
+
+    if (pixelX < 0 || pixelX > canvas.width ||
+        pixelY < 0 || pixelY > canvas.height ||
+        !Number.isFinite(x) ||
+        !Number.isFinite(y) ||
+        x < -5 || x > 5 || y < -2 || y > 2) {
+        showError(
+            "Невозможно определить допустимые координаты точки"
+        );
+        return;
+    }
+
+    // Приводим Y к ближайшему разрешённому значению.
+    const selectedY = Math.round(y * 2) / 2;
+
+    xInput.value = String(Number(x.toFixed(3)));
+    yInput.value = String(selectedY);
+
+    form.requestSubmit();
+});
+
+drawGraph();
