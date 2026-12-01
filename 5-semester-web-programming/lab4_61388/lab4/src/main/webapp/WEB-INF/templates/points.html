@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 4 — Проверка точек</title>
+    <link rel="icon" type="image/png" th:href="@{/assets/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/script.js}"></script>
+</head>
+<body>
+<header id="page-header">
+    <div>ФИО: Музыка Олег Сергеевич</div>
+    <div>Группа: P3323</div>
+    <div>Вариант: 61388</div>
+</header>
+<nav class="navigation"><a class="button-link" th:href="@{/}">Общая статистика</a></nav>
+<main id="page-layout">
+    <section class="left-column" aria-label="Ввод координат и график">
+        <form id="point-form" method="post" th:action="@{/points}" novalidate>
+            <fieldset>
+                <legend>X (можно выбрать несколько значений)</legend>
+                <div class="choices">
+                    <label class="x-choice" th:each="option : ${xOptions}">
+                        <input type="checkbox" name="x" th:value="${option}">
+                        <span th:text="${option}">0</span>
+                    </label>
+                </div>
+            </fieldset>
+            <div class="input-row">
+                <label for="y">Y:</label>
+                <input type="text" id="y" name="y" placeholder="(-3 ... 3)" inputmode="decimal" autocomplete="off">
+            </div>
+            <fieldset>
+                <legend>R</legend>
+                <div class="choices radius-buttons">
+                    <button type="button" class="radius-button" th:each="option : ${rOptions}"
+                            th:text="${option}" th:attr="data-r=${option},aria-pressed=${option == selectedR}"
+                            th:classappend="${option == selectedR} ? 'selected' : ''">1</button>
+                </div>
+                <input type="hidden" name="r" id="r" th:value="${selectedR}">
+            </fieldset>
+            <div class="actions">
+                <button type="submit">Отправить данные</button>
+                <button type="reset">Сбросить данные</button>
+            </div>
+            <p id="form-error" role="status" aria-live="polite"
+               th:classappend="${error != null} ? 'error-active' : ''"
+               th:text="${error != null ? error : 'Тут будут сообщения об ошибках...'}">Тут будут сообщения об ошибках...</p>
+        </form>
+        <form id="click-form" method="post" th:action="@{/points/click}" hidden>
+            <input type="hidden" name="x" id="click-x">
+            <input type="hidden" name="y" id="click-y">
+            <input type="hidden" name="r" id="click-r">
+        </form>
+        <canvas id="graph" class="graph-canvas" width="500" height="500" aria-label="Координатная плоскость. Выберите R и нажмите на график.">График требует поддержки Canvas.</canvas>
+    </section>
+    <section class="right-column" aria-labelledby="results-title">
+        <h1 id="results-title">Результаты проверок</h1>
+        <div class="table-scroll">
+            <table id="results-table">
+                <thead>
+                    <tr><th>X</th><th>Y</th><th>R</th><th>Результат</th><th>Время проверки</th><th>Время работы (нс)</th></tr>
+                </thead>
+                <tbody id="results-body">
+                    <tr th:if="${#lists.isEmpty(results)}"><td colspan="6">Нет проверенных точек</td></tr>
+                    <tr th:each="result : ${results}"
+                        th:attr="data-x=${result.x},data-y=${result.y},data-r=${result.r},data-hit=${result.hit}">
+                        <td th:text="${result.x}">0</td>
+                        <td th:text="${result.y}">0</td>
+                        <td th:text="${result.r}">1</td>
+                        <td th:text="${result.hit} ? 'Попадание' : 'Промах'">Попадание</td>
+                        <td th:text="${result.timestamp}">01.01.2026 12:00:00</td>
+                        <td th:text="${result.executionTimeNs}">0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
