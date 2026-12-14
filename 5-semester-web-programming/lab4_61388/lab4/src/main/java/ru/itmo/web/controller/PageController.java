@@ -12,7 +12,7 @@ import ru.itmo.web.service.PointService;
 
 import java.util.List;
 
-@Controller
+@Controller // restcontroller
 public class PageController {
     private final ResultsBean resultsBean;
     private final PointService pointService;
